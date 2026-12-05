@@ -322,14 +322,13 @@ if linkTesting {
 }
 
 if warningsAsErrorsCondition {
-    // Hold off the werror feature as we can't avoid the concurrency warning.
-    // Since there is no such group for diagnostic we want to ignore, we enable werror for all known groups instead.
-    // See detail on [#443](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0443-warning-control-flags.md)
-    // items we want it to be error:
-    // [remove_package_import]
-    // items we want to ignore:
-    // [error_from_clang] [error_in_future_swift_version]
-    // sharedSwiftSettings.append(.unsafeFlags(["-warnings-as-errors"]))
+    // Enable warnings as errors, with exceptions for concurrency diagnostics
+    // that still require source cleanup. SE-0443 provides group-level control.
+    // See: https://github.com/swiftlang/swift-evolution/blob/main/proposals/0443-warning-control-flags.md
+    sharedSwiftSettings.append(.unsafeFlags(["-warnings-as-errors"]))
+    sharedSwiftSettings.append(.unsafeFlags(["-Wwarning", "ActorIsolatedCall"]))
+    sharedSwiftSettings.append(.unsafeFlags(["-Wwarning", "ConformanceIsolation"]))
+    sharedSwiftSettings.append(.unsafeFlags(["-Wwarning", "SendableClosureCaptures"]))
     sharedSwiftSettings.append(.unsafeFlags(["-Werror", "Unsafe"]))
     sharedSwiftSettings.append(.unsafeFlags(["-Werror", "UnknownWarningGroup"]))
     sharedSwiftSettings.append(.unsafeFlags(["-Werror", "ExistentialAny"]))
